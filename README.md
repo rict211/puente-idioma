@@ -1,5 +1,8 @@
 # Puente 🌉
 
+<img src="assets/icono-vista.png" width="128" alt="Icono de Puente">
+
+
 App para hispanohablantes que quieren aprender **inglés** o **árabe**: tarjetas con dibujos, audio, ejercicios y corrección al momento.
 
 ## Descargar el APK

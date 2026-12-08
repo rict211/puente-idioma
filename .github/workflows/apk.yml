@@ -29,6 +29,7 @@ jobs:
       - name: Crear proyecto Android
         run: |
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Compilar APK
