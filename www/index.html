@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puente: inglés y árabe</title>
+<meta name="claude:search" content="App para hispanohablantes que aprenden inglés o árabe con tarjetas ilustradas, audio y ejercicios con corrección al instante. Se elige idioma y tema (saludos, números, colores, comida, familia, casa, viajes, animales, ropa), se aprende con tarjetas y se practica eligiendo, escuchando, escribiendo y ordenando frases. Diseño alegre en coral y turquesa, botones grandes, estrellas de progreso. Similar a una app de vocabulario tipo flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, paciente, como un buen maestro de primaria.
+   IDEA: un cuaderno de tarjetas ilustradas que se voltean y se repasan.
+   PICTURE: la propia app: tarjetas grandes con dibujo, palabra y audio.
+   COLOUR/TYPE: coral (español) + turquesa (azulejo mediterráneo) + amarillo; Baloo 2, Nunito, Noto Naskh Arabic.
+   LAYOUT: una columna, una acción por pantalla, botones de 52px. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15171b);--card:light-dark(#fff,#20242a);--ink:light-dark(#1d1b1a,#f3f1ee);--soft:light-dark(#6b6662,#a9a49e);--line:light-dark(#ebe6e0,#323740);--co:#e8503a;--tq:#0f9b93;--ye:#ffc93c;--ok:#1f9d55;--okb:light-dark(#e3f7ea,#173826);--bad:#d33a2c;--badb:light-dark(#fde6e3,#41201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:52px;padding:0 22px;border-radius:16px;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.main{background:var(--co);color:#fff;box-shadow:0 4px 0 #b83a28}.main:active{transform:translateY(3px);box-shadow:0 1px 0 #b83a28}
+.ghost{background:var(--card);border:2px solid var(--line)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:22px 0 64px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0;height:38px;background:var(--bg);border-radius:38px 38px 0 0}
+.top h1{font-size:clamp(34px,7vw,48px)}
+.top p{margin:6px 0 18px;opacity:.92;max-width:34em}
+.tiles{position:absolute;right:-20px;top:-10px;width:200px;opacity:.18;pointer-events:none}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px}
+.lang button{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);border-radius:18px;min-height:64px;padding:8px 12px;text-align:start;display:flex;align-items:center;gap:10px;color:#fff}
+.lang button b{display:block;font-size:18px}.lang button small{opacity:.85;font-size:14px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.flag{font-size:28px}
+</style>
+<header class="top">
+  <svg class="tiles" viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="t" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M12.5 0 25 12.5 12.5 25 0 12.5Z" fill="#fff"/><circle cx="12.5" cy="12.5" r="4" fill="#e8503a"/></pattern></defs><rect width="100" height="100" fill="url(#t)"/></svg>
+  <div class="wrap">
+    <h1>Puente</h1>
+    <p>Aprende inglés o árabe desde el español, con dibujos, audio y corrección al momento.</p>
+    <div class="lang" role="group" aria-label="Idioma a aprender">
+      <button id="lEn" data-l="en"><span class="flag">🇬🇧</span><span><b>Inglés</b><small>English</small></span></button>
+      <button id="lAr" data-l="ar"><span class="flag">🇸🇦</span><span><b>Árabe</b><small class="ar">العربية</small></span></button>
+    </div>
+  </div>
+</header>
+
+<style>
+#home h2{font-size:26px;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;padding-bottom:40px}
+.topic{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;text-align:start;display:flex;gap:14px;align-items:center;min-height:96px;transition:transform .15s}
+.topic:hover{transform:translateY(-2px);border-color:var(--tq)}
+.topic .em{font-size:44px;width:64px;height:64px;display:grid;place-items:center;background:light-dark(#e6f6f4,#16302e);border-radius:18px;flex:none}
+.topic b{font-size:18px;display:block}.topic small{color:var(--soft)}
+.stars{color:var(--ye);letter-spacing:2px;font-size:16px}.stars i{color:var(--line);font-style:normal}
+.note{color:var(--soft);font-size:14px;padding-bottom:30px}
+</style>
+<main id="home" class="wrap">
+  <h2>Elige un tema</h2>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="voiceNote"></p>
+</main>
+
+<style>
+#topic{padding-bottom:40px}
+.bar{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.bar h2{font-size:28px;flex:1}
+.back{width:52px;height:52px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:22px;flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:4px;margin-bottom:18px}
+.tabs button{min-height:48px;border-radius:14px;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--tq);color:#fff}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 2px 12px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.fc{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pic{font-size:clamp(84px,22vw,120px);line-height:1.1;width:min(220px,60vw);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,light-dark(#fff4d1,#3a3216),light-dark(#ffe08a,#2a2410))}
+.word{font-size:clamp(30px,7vw,42px);font-weight:800;font-family:"Baloo 2",sans-serif}
+.word.ar{font-family:"Noto Naskh Arabic",serif;font-weight:700}
+.pron{color:var(--tq);font-weight:800}
+.es{color:var(--soft)}
+.say{width:64px;height:64px;border-radius:50%;background:var(--tq);color:#fff;font-size:26px;box-shadow:0 4px 0 #0a6f69}
+.say:active{transform:translateY(3px);box-shadow:none}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.count{color:var(--soft);font-weight:700}
+</style>
+<section id="topic" class="wrap hide">
+  <div class="bar"><button class="back" id="back" aria-label="Volver">←</button><h2 id="tTitle"></h2></div>
+  <div class="tabs" role="tablist"><button id="tbL" role="tab">📖 Aprender</button><button id="tbP" role="tab">🎯 Practicar</button></div>
+
+  <div id="learn">
+    <div class="deck" id="deck"></div>
+    <div class="nav"><button class="btn ghost" id="prev">← Anterior</button><span class="count" id="cnt"></span><button class="btn ghost" id="next">Siguiente →</button></div>
+  </div>
+
+<style>
+.prog{height:14px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;width:0;background:var(--tq);border-radius:9px;transition:width .3s}
+.q{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px 18px;text-align:center}
+.q h3{font-size:22px;margin-bottom:12px;font-family:Nunito,sans-serif;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opt{min-height:72px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:19px;padding:8px;box-shadow:0 3px 0 var(--line)}
+.opt small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+.opt.big{font-size:54px;min-height:110px}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
+.inp{width:100%;min-height:58px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;padding:0 16px;margin-top:14px;text-align:center}
+.line{min-height:66px;border-bottom:3px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;padding:8px 0;margin:10px 0 16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:48px;padding:0 16px;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:18px;box-shadow:0 3px 0 var(--line)}
+.chip.ar{font-size:21px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.fb{position:sticky;bottom:0;margin-top:16px;border-radius:22px;padding:16px 18px;display:grid;gap:8px;animation:up .25s ease}
+.fb.ok{background:var(--okb);border:2px solid var(--ok)}.fb.bad{background:var(--badb);border:2px solid var(--bad)}
+.fb b{font-size:20px}.fb .ans{font-weight:800;font-size:19px}
+.fb .btn{background:var(--ok);color:#fff}.fb.bad .btn{background:var(--bad)}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.end{text-align:center;padding:26px 16px}
+.end .big{font-size:64px;letter-spacing:6px;color:var(--ye)}
+.end h3{font-size:32px;margin:8px 0}
+</style>
+  <div id="practice" class="hide">
+    <div class="prog"><i id="pg"></i></div>
+    <div id="qbox"></div>
+    <div id="fb"></div>
+  </div>
+</section>
+
+<script>
+{
+/* [emoji, español, inglés, pronunciación, árabe, transliteración] */
+const T=[
+{id:"saludos",n:"Saludos",e:"👋",w:[["👋","Hola","Hello","je-lóu","مرحبا","marhaban"],["🖐️","Adiós","Goodbye","gud-bái","مع السلامة","maʿa as-salāma"],["🙏","Gracias","Thank you","zénk-iu","شكرا","shukran"],["🤲","Por favor","Please","plíis","من فضلك","min faḍlak"],["👍","Sí","Yes","iés","نعم","naʿam"],["👎","No","No","nóu","لا","lā"],["🌅","Buenos días","Good morning","gud mór-ning","صباح الخير","ṣabāḥ al-khayr"],["🌙","Buenas noches","Good night","gud náit","تصبح على خير","tuṣbiḥ ʿalā khayr"],["🌇","Buenas tardes","Good afternoon","gud af-ter-núun","مساء الخير","masāʾ al-khayr"],["🤗","Bienvenido","Welcome","uél-kam","أهلا وسهلا","ahlan wa-sahlan"],["😊","De nada","You're welcome","iór uél-kam","عفوا","ʿafwan"],["😔","Perdón","Sorry","só-ri","آسف","āsif"]],
+p:[["🙂","¿Cómo estás?","How are you?","jáu ar iú","كيف حالك ؟","kayfa ḥāluk","En inglés la pregunta empieza con «How» y el verbo «are» va antes de «you».","«كيف» significa «cómo» y va al principio."],["🧑","Me llamo Ana","My name is Ana","mai néim is Ana","اسمي آنا","ismī Āna","Literalmente: «Mi nombre es Ana».","En árabe «mi nombre» es una sola palabra: اسمي."],["🤝","Mucho gusto","Nice to meet you","náis tu mít iu","تشرفنا","tasharrafnā","",""]]},
+{id:"numeros",n:"Números",e:"🔢",w:[["1️⃣","Uno","One","uán","واحد","wāḥid"],["2️⃣","Dos","Two","tú","اثنان","ithnān"],["3️⃣","Tres","Three","zrí","ثلاثة","thalātha"],["4️⃣","Cuatro","Four","fór","أربعة","arbaʿa"],["5️⃣","Cinco","Five","fáiv","خمسة","khamsa"],["6️⃣","Seis","Six","siks","ستة","sitta"],["7️⃣","Siete","Seven","sé-ven","سبعة","sabʿa"],["8️⃣","Ocho","Eight","éit","ثمانية","thamāniya"],["9️⃣","Nueve","Nine","náin","تسعة","tisʿa"],["🔟","Diez","Ten","ten","عشرة","ʿashara"],["0️⃣","Cero","Zero","sí-rou","صفر","ṣifr"],["2️⃣0️⃣","Veinte","Twenty","tuén-ti","عشرون","ʿishrūn"],["💯","Cien","One hundred","uán ján-dred","مئة","miʾa"]],
+p:[["📚","Tengo tres libros","I have three books","ai jav zrí buks","عندي ثلاثة كتب","ʿindī thalāthat kutub","En inglés el plural suele llevar «s»: book → books.","«عندي» significa «tengo» (literalmente «junto a mí»)."],["💰","¿Cuánto cuesta?","How much is it?","jáu mach is it","بكم هذا ؟","bikam hādhā","",""]]},
+{id:"colores",n:"Colores",e:"🎨",w:[["🔴","Rojo","Red","red","أحمر","aḥmar"],["🔵","Azul","Blue","blú","أزرق","azraq"],["🟢","Verde","Green","gríin","أخضر","akhḍar"],["🟡","Amarillo","Yellow","iélou","أصفر","aṣfar"],["⚫","Negro","Black","blak","أسود","aswad"],["⚪","Blanco","White","uáit","أبيض","abyaḍ"],["🟠","Naranja","Orange","ó-ranch","برتقالي","burtuqālī"],["🟣","Morado","Purple","pér-pol","بنفسجي","banafsajī"],["🩷","Rosa","Pink","pink","وردي","wardī"],["🟤","Marrón","Brown","bráun","بني","bunnī"],["🩶","Gris","Gray","gréi","رمادي","ramādī"]],
+p:[["🚗","El coche rojo","The red car","de red car","السيارة الحمراء","as-sayyāra al-ḥamrāʾ","En inglés el color va ANTES del objeto: «red car», no «car red».","En árabe, como en español, el color va DESPUÉS: «el coche el rojo»."],["🌤️","El cielo es azul","The sky is blue","de skái is blú","السماء زرقاء","as-samāʾ zarqāʾ","",""]]},
+{id:"comida",n:"Comida",e:"🍎",w:[["🍎","Manzana","Apple","á-pol","تفاحة","tuffāḥa"],["🍞","Pan","Bread","bred","خبز","khubz"],["💧","Agua","Water","uá-ter","ماء","māʾ"],["🥛","Leche","Milk","milk","حليب","ḥalīb"],["☕","Café","Coffee","có-fi","قهوة","qahwa"],["🍚","Arroz","Rice","ráis","أرز","aruzz"],["🍗","Pollo","Chicken","chí-ken","دجاج","dajāj"],["🐟","Pescado","Fish","fish","سمك","samak"],["🥚","Huevo","Egg","eg","بيضة","bayḍa"],["🧀","Queso","Cheese","chíis","جبن","jubn"],["🍌","Plátano","Banana","ba-ná-na","موز","mawz"],["🍇","Uvas","Grapes","gréips","عنب","ʿinab"],["🍵","Té","Tea","tíi","شاي","shāy"],["🍲","Sopa","Soup","súup","حساء","ḥasāʾ"],["🥩","Carne","Meat","míit","لحم","laḥm"]],
+p:[["😋","Tengo hambre","I am hungry","ai am ján-gri","أنا جائع","anā jāʾiʿ","En inglés se dice «estoy hambriento», con el verbo «am».",""],["🥤","Quiero agua, por favor","I want water, please","ai uánt uá-ter plíis","أريد ماء من فضلك","urīdu māʾ min faḍlak","",""],["🤤","Está delicioso","It is delicious","it is di-lí-shos","إنه لذيذ","innahu ladhīdh","En inglés siempre hace falta el sujeto: «It is».",""]]},
+{id:"familia",n:"Familia",e:"👨‍👩‍👧",w:[["👩","Madre","Mother","má-der","أم","umm"],["👨","Padre","Father","fá-der","أب","ab"],["👦","Hermano","Brother","brá-der","أخ","akh"],["👧","Hermana","Sister","sís-ter","أخت","ukht"],["🧒","Hijo","Son","son","ابن","ibn"],["👴","Abuelo","Grandfather","grand-fá-der","جد","jadd"],["👵","Abuela","Grandmother","grand-má-der","جدة","jadda"],["👨‍👩‍👧","Familia","Family","fá-mi-li","عائلة","ʿāʾila"],["👶","Bebé","Baby","béi-bi","طفل","ṭifl"],["🤵","Esposo","Husband","jás-band","زوج","zawj"],["👰","Esposa","Wife","uáif","زوجة","zawja"],["🧔","Tío","Uncle","án-kol","عم","ʿamm"],["🧑‍🤝‍🧑","Amigo","Friend","frend","صديق","ṣadīq"]],
+p:[["👩‍👧","Esta es mi madre","This is my mother","dis is mai má-der","هذه أمي","hādhihi ummī","","«أمي» = «mi madre»: el «mi» se pega al final como «ي»."],["👦","Tengo un hermano","I have a brother","ai jav a brá-der","عندي أخ","ʿindī akh","",""]]},
+{id:"casa",n:"Casa",e:"🏠",w:[["🏠","Casa","House","jáus","بيت","bayt"],["🚪","Puerta","Door","dóor","باب","bāb"],["🪑","Silla","Chair","chéer","كرسي","kursī"],["🛏️","Cama","Bed","bed","سرير","sarīr"],["🪟","Ventana","Window","uín-dou","نافذة","nāfidha"],["📖","Libro","Book","buk","كتاب","kitāb"],["📱","Teléfono","Phone","fóun","هاتف","hātif"],["🔑","Llave","Key","kíi","مفتاح","miftāḥ"],["🍳","Cocina","Kitchen","kí-chen","مطبخ","maṭbakh"],["💡","Lámpara","Lamp","lamp","مصباح","miṣbāḥ"],["🕰️","Reloj","Clock","clok","ساعة","sāʿa"],["📺","Televisión","Television","té-le-vi-shon","تلفاز","tilfāz"],["🌳","Jardín","Garden","gár-den","حديقة","ḥadīqa"]],
+p:[["🚪","La puerta está abierta","The door is open","de dóor is óu-pen","الباب مفتوح","al-bāb maftūḥ","","En árabe no hace falta el verbo «estar» en presente."],["🏡","Mi casa es grande","My house is big","mai jáus is big","بيتي كبير","baytī kabīr","",""]]},
+{id:"viajar",n:"Viajar",e:"✈️",w:[["✈️","Aeropuerto","Airport","ér-port","مطار","maṭār"],["🏨","Hotel","Hotel","jou-tél","فندق","funduq"],["🚕","Taxi","Taxi","ták-si","تاكسي","tāksī"],["🚻","Baño","Bathroom","báz-rum","حمام","ḥammām"],["💵","Dinero","Money","má-ni","مال","māl"],["🗺️","Mapa","Map","map","خريطة","kharīṭa"],["🎫","Billete","Ticket","tí-ket","تذكرة","tadhkira"],["🏥","Hospital","Hospital","jós-pi-tal","مستشفى","mustashfā"],["🚆","Tren","Train","tréin","قطار","qiṭār"],["🚌","Autobús","Bus","bas","حافلة","ḥāfila"],["🛂","Pasaporte","Passport","pás-port","جواز سفر","jawāz safar"],["🧳","Maleta","Suitcase","súut-keis","حقيبة","ḥaqība"],["🏖️","Playa","Beach","bíich","شاطئ","shāṭiʾ"],["🍽️","Restaurante","Restaurant","rés-to-rant","مطعم","maṭʿam"]],
+p:[["🚻","¿Dónde está el baño?","Where is the bathroom?","uér is de báz-rum","أين الحمام ؟","ayna al-ḥammām","En inglés el verbo «is» va antes del sujeto en preguntas.",""],["🆘","Necesito ayuda","I need help","ai níid jelp","أحتاج مساعدة","aḥtāju musāʿada","",""],["🤔","No entiendo","I don't understand","ai dóunt an-der-stánd","لا أفهم","lā afham","En inglés el «no» va después del sujeto: «I don't».",""]]},
+{id:"animales",n:"Animales",e:"🐾",w:[["🐶","Perro","Dog","dog","كلب","kalb"],["🐱","Gato","Cat","cat","قطة","qiṭṭa"],["🐦","Pájaro","Bird","berd","طائر","ṭāʾir"],["🐴","Caballo","Horse","jors","حصان","ḥiṣān"],["🐄","Vaca","Cow","cáu","بقرة","baqara"],["🐫","Camello","Camel","cá-mel","جمل","jamal"],["🦁","León","Lion","lái-on","أسد","asad"],["🐘","Elefante","Elephant","é-le-fant","فيل","fīl"],["🐑","Oveja","Sheep","shíip","خروف","kharūf"]],
+p:[["🐱","Tengo un gato","I have a cat","ai jav a cat","عندي قطة","ʿindī qiṭṭa","",""],["🐶","El perro es grande","The dog is big","de dog is big","الكلب كبير","al-kalb kabīr","","En árabe no se usa el verbo «es» en esta frase: «el perro grande»."]]},
+{id:"ropa",n:"Ropa",e:"👕",w:[["👕","Camisa","Shirt","shert","قميص","qamīṣ"],["👖","Pantalón","Pants","pants","بنطلون","banṭalūn"],["👗","Vestido","Dress","dres","فستان","fustān"],["👟","Zapatos","Shoes","shúus","حذاء","ḥidhāʾ"],["👒","Sombrero","Hat","jat","قبعة","qubbaʿa"],["🧥","Abrigo","Coat","cóut","معطف","miʿṭaf"],["🧦","Calcetines","Socks","soks","جوارب","jawārib"],["👓","Gafas","Glasses","glá-ses","نظارة","naẓẓāra"]],
+p:[["👗","Me gusta tu vestido","I like your dress","ai láik iór dres","يعجبني فستانك","yuʿjibunī fustānuk","En inglés se dice «yo gusto tu vestido»: el sujeto es «I».",""],["🥶","Hace frío","It is cold","it is cóuld","الجو بارد","al-jaww bārid","En inglés el frío se expresa con «is»: «It is cold».","Literalmente: «el ambiente (está) frío»."]]}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let store={};try{store=JSON.parse(localStorage.getItem("puente-v1")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("puente-v1",JSON.stringify(store))}catch(e){}};
+let L=store.lang||"en",cur=null,deckItems=[];
+
+/* Item helpers */
+const W=a=>({em:a[0],es:a[1],en:a[2],enP:a[3],ar:a[4],arT:a[5]});
+const P=a=>({em:a[0],es:a[1],en:a[2],enP:a[3],ar:a[4],arT:a[5],tEn:a[6],tAr:a[7],ph:1});
+const tw=it=>L=="en"?it.en:it.ar;
+const sub=it=>L=="en"?"🗣 "+it.enP:it.arT;
+const wordHTML=(it,cls="word")=>L=="en"?`<div class="${cls}">${esc(it.en)}</div>`:`<div class="${cls} ar" lang="ar">${esc(it.ar)}</div>`;
+
+/* Voz */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
+if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=()=>{loadV();note()}}
+const hasVoice=l=>voices.some(v=>v.lang&&v.lang.toLowerCase().startsWith(l));
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const player=new Audio();player.preload="auto";
+function tts(it){try{const u=new SpeechSynthesisUtterance(tw(it).replace("؟",""));u.lang=L=="en"?"en-US":"ar-SA";u.rate=.8;const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(L));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(it){if(!cur)return tts(it);try{player.pause();player.src=`a/${L}/${cur.id}-${slug(it.es)}.mp3`;player.currentTime=0;const p=player.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name!="NotAllowedError")tts(it)})}catch(e){tts(it)}}
+function note(){$("#voiceNote").textContent="Toca 🔊 en cualquier tarjeta para escuchar la pronunciación. Sube el volumen y quita el modo silencio del teléfono."}
+/* Inicio */
+function stars(n){return"★".repeat(n)+`<i>${"★".repeat(3-n)}</i>`}
+function home(){
+  $("#lEn").setAttribute("aria-pressed",L=="en");$("#lAr").setAttribute("aria-pressed",L=="ar");
+  const s=store[L]||{};
+  $("#grid").innerHTML=T.map(t=>`<button class="topic" data-t="${t.id}"><span class="em">${t.e}</span><span><b>${t.n}</b><small>${t.w.length} palabras · ${t.p.length} frases</small><br><span class="stars" aria-label="${s[t.id]||0} de 3 estrellas">${stars(s[t.id]||0)}</span></span></button>`).join("");
+  note();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{L=b.dataset.l;store.lang=L;save();home()});
+$("#grid").onclick=e=>{const b=e.target.closest(".topic");if(b)openT(T.find(t=>t.id==b.dataset.t))};
+
+/* Tema */
+function show(id){$("#home").classList.toggle("hide",id!="home");$("#topic").classList.toggle("hide",id!="topic");scrollTo(0,0)}
+function openT(t){cur=t;$("#tTitle").textContent=t.e+" "+t.n;deckItems=[...t.w.map(W),...t.p.map(P)];
+  $("#deck").innerHTML=deckItems.map((it,i)=>`<article class="fc" data-i="${i}"><div class="pic" aria-hidden="true">${it.em}</div>${wordHTML(it)}<div class="pron">${esc(sub(it))}</div><div class="es">🇪🇸 ${esc(it.es)}</div><button class="say" data-i="${i}" aria-label="Escuchar">🔊</button></article>`).join("");
+  tab("L");show("topic");$("#deck").scrollLeft=0;count()}
+$("#back").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home();show("home")};
+$("#deck").onclick=e=>{const b=e.target.closest(".say");if(b)say(deckItems[b.dataset.i])};
+const idx=()=>Math.round($("#deck").scrollLeft/($("#deck").clientWidth+14));
+function count(){$("#cnt").textContent=`${Math.min(idx()+1,deckItems.length)} / ${deckItems.length}`}
+$("#deck").addEventListener("scroll",()=>requestAnimationFrame(count));
+const go=d=>{const c=$("#deck").children[Math.max(0,Math.min(deckItems.length-1,idx()+d))];c&&c.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})};
+$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);
+addEventListener("keydown",e=>{if($("#topic").classList.contains("hide")||$("#learn").classList.contains("hide")||e.target.tagName=="INPUT")return;if(e.key=="ArrowRight")go(1);if(e.key=="ArrowLeft")go(-1)});
+function tab(k){$("#tbL").setAttribute("aria-selected",k=="L");$("#tbP").setAttribute("aria-selected",k=="P");$("#learn").classList.toggle("hide",k!="L");$("#practice").classList.toggle("hide",k!="P");if(k=="P")startQ()}
+$("#tbL").onclick=()=>tab("L");$("#tbP").onclick=()=>tab("P");
+
+/* Corrección */
+const normL=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[ʿʾ'’`´\-.,!?¿¡]/g,"").replace(/\s+/g," ").trim();
+const normA=s=>s.replace(/[ً-ْـ؟?!.,]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+const tr=s=>normL(s).replace(/\s/g,"").replace(/(.)\1+/g,"$1").replace(/^al/,"").replace(/^as/,"s");
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]}
+function grade(input,it){
+  const raw=input.trim();if(!raw)return{r:"bad",m:"No escribiste nada."};
+  let a,b;
+  if(L=="en"){a=normL(raw);b=normL(it.en);if(a==b)return raw.toLowerCase()==it.en.toLowerCase()?{r:"ok"}:{r:"ok",m:"¡Bien! Revisa las mayúsculas o los signos."}}
+  else if(/[؀-ۿ]/.test(raw)){a=normA(raw);b=normA(it.ar);if(a==b)return{r:"ok"}}
+  else{a=tr(raw);b=tr(it.arT);if(a==b)return{r:"ok"}}
+  const d=lev(a,b);if(d<=(b.length>6?2:1))return{r:"almost",m:"¡Casi! Tienes una letra de diferencia."};
+  return{r:"bad"};
+}
+
+/* Práctica */
+let Q=[],qi=0,score=0,total=0,retried=new Set(),answered=false;
+function startQ(){
+  const words=cur.w.map(W),phr=cur.p.map(P),types=["pick","listen","write"];
+  let list=shuf(words).slice(0,7).map((it,i)=>({t:types[i%3],it}));
+  list=list.concat(shuf(phr).slice(0,3).map(it=>({t:"order",it})));
+  Q=shuf(list);qi=0;score=0;total=Q.length;retried=new Set();renderQ();
+}
+function opts(it){const pool=cur.w.map(W).filter(x=>x.es!=it.es);return shuf([it,...shuf(pool).slice(0,3)])}
+function renderQ(){
+  $("#fb").innerHTML="";answered=false;
+  $("#pg").style.width=(qi/Q.length*100)+"%";
+  if(qi>=Q.length)return end();
+  const {t,it}=Q[qi];let h="";
+  if(t=="pick"){h=`<h3>¿Cómo se dice?</h3><div class="pic" style="margin:0 auto" aria-hidden="true">${it.em}</div><div class="es" style="margin-top:8px">${esc(it.es)}</div><div class="opts">${opts(it).map(o=>`<button class="opt" data-a="${esc(o.es)}">${L=="en"?esc(o.en):`<span class="ar" lang="ar">${esc(o.ar)}</span><small>${esc(o.arT)}</small>`}</button>`).join("")}</div>`}
+  if(t=="listen"){h=`<h3>Toca 🔊, escucha y elige el dibujo</h3><button class="say" id="ls" aria-label="Escuchar otra vez" style="width:84px;height:84px;font-size:34px">🔊</button><div class="pron" style="margin-top:8px">${esc(L=="en"?it.en:it.arT)}</div><div class="opts">${opts(it).map(o=>`<button class="opt big" data-a="${esc(o.es)}" aria-label="${esc(o.es)}">${o.em}</button>`).join("")}</div>`;}
+  if(t=="write"){h=`<h3>${L=="en"?"Escribe en inglés":"Escribe en árabe o con letras latinas"}</h3><div class="pic" style="margin:0 auto" aria-hidden="true">${it.em}</div><div class="word" style="font-size:26px;margin-top:6px">${esc(it.es)}</div><form id="wf"><input class="inp" id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${L=="en"?"Escribe aquí…":"ej. shukran"}" aria-label="Tu respuesta"><div class="row"><button type="button" class="btn ghost" id="hint">💡 Pista</button><button class="btn main">Comprobar</button></div></form>`}
+  if(t=="order"){const tok=tw(it).split(" ");const isA=L=="ar";h=`<h3>Ordena la frase</h3><div style="font-size:54px" aria-hidden="true">${it.em}</div><div class="word" style="font-size:24px">${esc(it.es)}</div><div class="line ${isA?"ar":""}" id="ln" ${isA?'dir="rtl"':""}></div><div class="bank" id="bk" ${isA?'dir="rtl"':""}>${shuf(tok.map((w,i)=>({w,i}))).map(o=>`<button class="chip ${isA?"ar":""}" data-w="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div><div class="row"><button class="btn main" id="oc">Comprobar</button></div>`}
+  $("#qbox").innerHTML=`<div class="q">${h}</div>`;
+  if(t=="pick"||t=="listen")$("#qbox").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(answered)return;const ok=b.dataset.a==it.es;b.classList.add(ok?"ok":"bad");if(!ok)$("#qbox").querySelectorAll(".opt").forEach(x=>{if(x.dataset.a==it.es)x.classList.add("ok")});feedback(ok?"ok":"bad",it)});
+  if(t=="listen")$("#ls").onclick=()=>say(it);
+  if(t=="write"){const i=$("#wi");i.focus({preventScroll:true});let hn=0;$("#hint").onclick=()=>{hn=Math.min(hn+1,3);const ans=L=="en"?it.en:it.arT;i.placeholder=ans.slice(0,hn+1)+"…"};
+    $("#wf").onsubmit=e=>{e.preventDefault();if(answered)return;const g=grade(i.value,it);feedback(g.r,it,g.m,i.value)}}
+  if(t=="order"){const ln=$("#ln"),bk=$("#bk");const mv=e=>{const c=e.target.closest(".chip");if(!c||answered)return;(c.parentNode==bk?ln:bk).appendChild(c)};ln.onclick=mv;bk.onclick=mv;
+    $("#oc").onclick=()=>{if(answered)return;const got=[...ln.children].map(c=>c.dataset.w).join(" ");if(!got)return;const ok=got==tw(it);feedback(ok?"ok":"bad",it,ok?"":"El orden no es correcto.")}}
+}
+const praise=["¡Muy bien!","¡Excelente!","¡Perfecto!","¡Genial!","¡Así se hace!"];
+function feedback(r,it,msg="",typed=""){
+  answered=true;const {t}=Q[qi];const good=r!="bad";
+  if(r=="ok")score++;else if(r=="almost")score+=.5;
+  if(!good&&!retried.has(it.es)){retried.add(it.es);Q.push({t:t=="order"?"order":"pick",it})}
+  const tip=it.ph?(L=="en"?it.tEn:it.tAr):"";
+  const title=r=="ok"?"✅ "+praise[Math.random()*praise.length|0]:r=="almost"?"🟡 Casi correcto":"❌ No pasa nada, ¡a seguir!";
+  const ansLine=`${L=="en"?esc(it.en):`<span class="ar" lang="ar">${esc(it.ar)}</span> · ${esc(it.arT)}`} = ${esc(it.es)}`;
+  const parts=[];if(msg)parts.push(esc(msg));if(r!="ok"&&typed)parts.push(`Escribiste: «${esc(typed)}»`);if(tip&&r!="ok")parts.push("💡 "+esc(tip));if(!good)parts.push("Esta pregunta volverá a salir más adelante.");
+  $("#fb").innerHTML=`<div class="fb ${good?"ok":"bad"}" role="status"><b>${title}</b>${r!="ok"?`<div>Respuesta correcta:</div>`:""}<div class="ans">${ansLine} <button class="say" style="width:44px;height:44px;font-size:18px;box-shadow:none;vertical-align:middle" id="fs" aria-label="Escuchar">🔊</button></div>${parts.map(p=>`<div>${p}</div>`).join("")}<button class="btn" id="nx">Continuar →</button></div>`;
+  $("#fs").onclick=()=>say(it);$("#nx").onclick=()=>{qi++;renderQ();$("#qbox").scrollIntoView({block:"start",behavior:"smooth"})};$("#nx").focus({preventScroll:true});
+  $("#fb").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function end(){
+  const pct=score/total,n=pct>=.9?3:pct>=.7?2:1;store[L]=store[L]||{};store[L][cur.id]=Math.max(store[L][cur.id]||0,n);save();
+  const msg=n==3?"¡Lo dominas! 🎉":n==2?"¡Muy buen trabajo!":"¡Buen comienzo! Repasa las tarjetas y vuelve a intentarlo.";
+  $("#qbox").innerHTML=`<div class="q end"><div class="big">${"★".repeat(n)}<span style="color:var(--line)">${"★".repeat(3-n)}</span></div><h3>${msg}</h3><p>Aciertos: <b>${Math.round(score*10)/10}</b> de ${total}</p><div class="row"><button class="btn main" id="again">Practicar otra vez</button><button class="btn ghost" id="toL">📖 Repasar tarjetas</button><button class="btn ghost" id="toH">Otros temas</button></div></div>`;
+  $("#again").onclick=startQ;$("#toL").onclick=()=>tab("L");$("#toH").onclick=()=>$("#back").click();
+}
+home();
+}
+</script>
+</body>
+</html>
