@@ -32,6 +32,14 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
 
+      - name: Usar siempre la misma firma y subir el número de versión
+        run: |
+          mkdir -p ~/.android
+          cp keystore/debug.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
       - name: Compilar APK
         working-directory: android
         run: |
